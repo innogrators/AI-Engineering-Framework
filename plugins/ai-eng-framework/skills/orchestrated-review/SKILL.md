@@ -1,8 +1,8 @@
 ---
 name: orchestrated-review
-description: Spawns a SELECTED subset of reviewer subagents (.claude/agents) and consolidates their findings into one recommendation. Invoke via /orchestrated-review.
+description: Spawns a SELECTED subset of reviewer subagents (shipped by the plugins) and consolidates their findings into one recommendation. Invoke via /orchestrated-review.
 disable-model-invocation: true
-allowed-tools: Read, Grep, Glob, Task
+allowed-tools: Read, Grep, Glob, Agent
 ---
 # orchestrated-review
 
@@ -15,7 +15,7 @@ Reviewers run **read-only** and cannot change anything.
 
 **Steps:**
 1. Determine scope (changed files, the spec, requirement IDs).
-2. For each selected reviewer, spawn a subagent via the Task tool. The subagent context starts empty, so pass everything needed in the prompt: changed file paths, the spec path, relevant requirement IDs.
+2. For each selected reviewer, spawn a subagent via the Agent tool. The subagent context starts empty, so pass everything needed in the prompt: changed file paths, the spec path, relevant requirement IDs.
 3. Collect each reviewer's severity list.
 4. **Consolidate:** merge duplicates; **conflict resolution** = security/invariant findings outrank style; on disagreement, state the facts and decide.
 5. Order findings by severity; separate quick wins from real Blockers.

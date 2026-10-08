@@ -1,6 +1,9 @@
 ---
 name: unit-testing
 description: Use when writing, running, or extending tests, adding a feature that needs coverage, or when the user mentions tests, coverage, or TDD. Defines the test strategy, conventions, and coverage targets.
+paths:
+  - "**/*.{test,spec}.*"
+  - "**/{test,tests,__tests__,spec}/**"
 ---
 # unit-testing
 

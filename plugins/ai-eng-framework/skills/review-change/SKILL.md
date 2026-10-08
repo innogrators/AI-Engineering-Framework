@@ -1,6 +1,6 @@
 ---
 name: review-change
-description: Use when reviewing a pull request, diff, or branch before merge, or when the user asks for a code review or quality check. Reviews architecture, project domain invariants, validation, tests, and a security cross-check. (Named review-change to avoid colliding with Claude Code's built-in /code-review.)
+description: Use whenever the user asks you to review, check, or look over code before merging — a pull request, branch, diff, or a snippet pasted into the chat — or asks for a code review or quality check. Reviews architecture, project domain invariants, validation, tests, and a security cross-check. (Named review-change to avoid colliding with Claude Code's built-in /code-review.)
 ---
 # review-change
 

@@ -24,12 +24,12 @@ jobs:
   gates:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # --- Toolchain setup: replace with your stack ---------------------
-      # - uses: actions/setup-node@v4
-      #   with: { node-version: 22, cache: npm }
-      # - uses: actions/setup-python@v5
+      # - uses: actions/setup-node@v7
+      #   with: { node-version: 24, cache: npm }
+      # - uses: actions/setup-python@v7
       #   with: { python-version: "3.12", cache: pip }
 
       - name: Install dependencies
@@ -57,7 +57,7 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Approval flips must be standalone spec PRs
@@ -93,6 +93,6 @@ jobs:
   # e2e:
   #   runs-on: ubuntu-latest
   #   steps:
-  #     - uses: actions/checkout@v4
+  #     - uses: actions/checkout@v7
   #     - name: Critical-path E2E
   #       run: echo "REPLACE ME, e.g. npx playwright test --grep @critical"

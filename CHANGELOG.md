@@ -3,6 +3,24 @@
 All notable changes to the plugins in this marketplace. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com); versions are the marketplace's.
 
+## [1.4.0] - 2026-10-08
+### Added
+- Repository CI (`.github/workflows/validate.yml`): `claude plugin validate --strict` for the marketplace and every plugin, shell/YAML/JSON syntax checks for the templates and manifests, and a guard that fails a PR which changes a plugin without bumping its `plugin.json` version (and the marketplace version). The framework now runs its own enforcement layer.
+- Plugin eval suite for `ai-eng-framework` (`plugins/ai-eng-framework/evals/`): `/implement-feature` must refuse to build without an APPROVED spec; review and security requests must trigger `review-change` / `secure-coding`; an unrelated question must trigger no skill. Runs cost real model calls, so CI runs them only on manual dispatch.
+- `effort` pins on every agent (judgment lenses `high`, mechanical lenses `low`) — a second cost lever next to the model pin.
+- Path-scoped auto-activation (`paths:` frontmatter) for `secure-coding` (auth/session/token/upload/mail/secret paths) and `unit-testing` (test files and directories).
+- `license`, `homepage`, and `keywords` in all plugin manifests.
+
+### Changed
+- `Task` tool references renamed to `Agent` in `orchestrated-review` and `harden-audit` (renamed in Claude Code 2.1.63; the old name still works as an alias).
+- Install instructions use the one-step `/plugin install <name> --marketplace innogrators/AI-Engineering-Framework` form (Claude Code 2.1.275+); the two-step form stays documented for older versions.
+- "Model tiers & cost" now documents what the `sonnet`/`haiku` aliases resolve to (Sonnet 5.5 / Haiku 5.5 on the Anthropic API; older generations on Bedrock/Vertex), the `effort` tiering, and `CLAUDE_CODE_SUBAGENT_MODEL(_FORCE)`.
+- CI templates: `actions/checkout@v7`, `actions/setup-node@v7` (Node 24), `actions/setup-python@v7`.
+- `review-change` trigger text now explicitly covers snippets pasted into the chat. Found by the new eval suite: on a four-line inline diff the skill fired in 0 of 4 runs with the old description and in 3 of 3 with the new one.
+
+### Fixed
+- Stale plugin manifest versions: `ai-eng-framework` and `ai-eng-reviewers-extended` still reported 1.2.0 although 1.3.1 changed the extended agents. Plugin versions are now core 1.4.0, extended 1.4.0, hardening 1.1.0.
+
 ## [1.3.1] - 2026-07-02
 ### Changed
 - Model tiering sharpened (#1): `deployment-reviewer` and `documentation-writer` moved from `sonnet` to `haiku` — both are mechanical checklist/transcription lenses. Judgment lenses stay on `sonnet`.

@@ -29,27 +29,30 @@ Finally, all generated artifacts — code, comments, commits, specs, docs — ar
 
 ## Model tiers & cost
 
-Every agent in this marketplace pins its model explicitly in the agent frontmatter — no agent inherits the orchestrating session's model. Spawning a top-tier orchestrator therefore never fans out into top-tier subagents; the "expensive model spawns seven copies of itself" failure mode cannot happen with these agents.
+Every agent in this marketplace pins its model **and its effort level** explicitly in the agent frontmatter — no agent inherits the orchestrating session's model or effort. Spawning a top-tier orchestrator therefore never fans out into top-tier subagents; the "expensive model spawns seven copies of itself" failure mode cannot happen with these agents.
 
 The tiering follows the nature of the lens, not its importance:
 
-- **`sonnet`** — lenses that require judgment on unfamiliar code: `security-reviewer`, `skeptical-edge-case-reviewer`, `qa-tester`, `solution-architect`, `requirements-analyst`, `frontend-engineer`.
-- **`haiku`** — mechanical checklist or transcription work: `maintainability-reviewer`, `deployment-reviewer`, `documentation-writer`.
+- **`sonnet` + `effort: high`** — lenses that require judgment on unfamiliar code: `security-reviewer`, `skeptical-edge-case-reviewer`, `qa-tester`, `solution-architect`, `requirements-analyst`, `frontend-engineer`.
+- **`haiku` + `effort: low`** — mechanical checklist or transcription work: `maintainability-reviewer`, `deployment-reviewer`, `documentation-writer`.
+
+The pins are model *aliases*, not model IDs, so they follow Claude Code's current generation: on the Anthropic API `sonnet` currently resolves to Claude Sonnet 5.5 and `haiku` to Claude Haiku 5.5. On Amazon Bedrock and Google Vertex AI the same aliases resolve to older generations (e.g. `sonnet` → Sonnet 4.5); if you need provider-stable behavior, override the pin with a full model ID. `effort` is the second cost lever: it overrides the session's effort level for that agent only (the `CLAUDE_CODE_EFFORT_LEVEL` environment variable still wins).
 
 Orchestration (deciding *which* reviewers a diff needs, weighing findings, implementing) stays in your main session on whatever model you chose — that is the one place a stronger model pays for itself.
 
-To override a pin for one project, copy the agent file into the project's `.claude/agents/` and change the `model:` line — a project-level agent with the same name shadows the plugin's. Model choice in Claude Code is static per agent definition; there is no runtime router, which is also why the pins are conservative defaults rather than a config option. Revisit them as models evolve.
+To override a pin for one project, copy the agent file into the project's `.claude/agents/` and change the `model:` or `effort:` line — a project-level agent with the same name shadows the plugin's. To force one model for *all* subagents regardless of pins, set `CLAUDE_CODE_SUBAGENT_MODEL` together with `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`. Model choice in Claude Code is static per agent definition; there is no runtime router, which is also why the pins are conservative defaults rather than a config option. Revisit them as models evolve.
 
 ## Install
+Claude Code 2.1.275 or later installs straight from the GitHub marketplace in one step:
 ```bash
 claude
-/plugin marketplace add https://github.com/innogrators/AI-Engineering-Framework
-/plugin install ai-eng-framework@ai-eng-marketplace
+/plugin install ai-eng-framework --marketplace innogrators/AI-Engineering-Framework
 # optional:
-/plugin install ai-eng-reviewers-extended@ai-eng-marketplace
+/plugin install ai-eng-reviewers-extended --marketplace innogrators/AI-Engineering-Framework
 # for existing/legacy codebases:
-/plugin install ai-eng-hardening@ai-eng-marketplace
+/plugin install ai-eng-hardening --marketplace innogrators/AI-Engineering-Framework
 ```
+On older versions add the marketplace first (`/plugin marketplace add https://github.com/innogrators/AI-Engineering-Framework`), then `/plugin install ai-eng-framework@ai-eng-marketplace`.
 For local development of the framework itself: `/plugin marketplace add <path-to-this-repo>`. After editing a skill/agent in a running session: `/reload-plugins`; new agent files are picked up on session start. Refresh an installed marketplace with `/plugin marketplace update ai-eng-marketplace`.
 
 ## Per-project setup (important)
@@ -68,7 +71,11 @@ The plugin ships the **process**; each project keeps its **specifics**; CI keeps
 plugins/ai-eng-framework/           # core plugin: skills, agents, rules, templates, workflow
 plugins/ai-eng-reviewers-extended/  # optional extra reviewer agents
 plugins/ai-eng-hardening/           # brownfield path: audit, as-is specs, characterization tests, ratchet CI
+plugins/ai-eng-framework/evals/     # plugin eval suite (claude plugin eval) for the core plugin
+.github/workflows/validate.yml      # this repo's own gates: manifest validation, template syntax, version-bump guard
 ```
+
+The framework applies its own thesis to itself: `validate.yml` runs `claude plugin validate --strict` on the marketplace and every plugin, syntax-checks the hook and CI templates, and fails a PR that changes a plugin without bumping its `plugin.json` version (installed copies pin on that field). The eval suite is behavioral, costs real model calls, and therefore runs only on manual dispatch — see `plugins/ai-eng-framework/evals/README.md`.
 
 ## When NOT to use it
 
@@ -78,5 +85,9 @@ Be equally honest about projects without CI: if you do not set up the quality-ga
 
 ## Official docs (verify schema if something fails)
 - Plugins & marketplaces: https://code.claude.com/docs/en/plugin-marketplaces
+- Plugin manifest reference: https://code.claude.com/docs/en/plugins/manifest-reference
+- Subagents (frontmatter incl. `model`, `effort`): https://code.claude.com/docs/en/sub-agents
+- Skills (frontmatter incl. `paths`, `allowed-tools`): https://code.claude.com/docs/en/skills
+- Plugin evals: https://code.claude.com/docs/en/plugin-evals
 - Subagents: https://code.claude.com/docs/en/sub-agents
 - Hooks: https://code.claude.com/docs/en/hooks

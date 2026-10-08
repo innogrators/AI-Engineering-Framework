@@ -2,6 +2,9 @@
 
 Brownfield entry path into the `ai-eng-framework` quality model: retroactively harden existing, untested, AI-generated ("vibe-coded") or legacy codebases. Requires the core plugin (reviewer agents, severity scale, `/implement-feature`, `/write-spec`). **All generated artifacts are in English.**
 
+## Install
+`/plugin install ai-eng-hardening --marketplace innogrators/AI-Engineering-Framework` (Claude Code 2.1.275+; install `ai-eng-framework` first).
+
 ## Skills (invoke as `/name`)
 - `harden-audit` — full-codebase audit via the core `security-reviewer` + `skeptical-edge-case-reviewer`; produces `docs/hardening-backlog.md`, which replaces the spec as the work-driving artifact during hardening.
 - `reverse-spec` — documents ACTUAL current behavior of an area into `specs/<area>.as-is.md`; the on-ramp where intent is unclear. Divergences from presumed intent feed the core `/write-spec`.

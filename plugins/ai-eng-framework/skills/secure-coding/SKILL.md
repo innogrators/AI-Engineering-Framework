@@ -1,6 +1,8 @@
 ---
 name: secure-coding
 description: Use when implementing or reviewing anything security-relevant — authentication, authorization, file uploads, jobs touching external systems, output generation (e.g. HTML/PDF/email/print), secrets, datastore access, HTTP headers/CORS — or when the user asks for a security review or threat model.
+paths:
+  - "**/*{auth,login,session,token,secret,permission,guard,policy,upload,mail,email,security}*"
 ---
 # secure-coding
 

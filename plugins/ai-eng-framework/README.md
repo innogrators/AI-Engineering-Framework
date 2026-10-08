@@ -2,12 +2,18 @@
 
 Spec-first AI-engineering workflow for Claude Code. Provides lifecycle skills, quality skills, 3 core reviewer subagents, and enforcement templates (CI gates, opt-in hooks). **All generated artifacts are in English.**
 
+## Install
+`/plugin install ai-eng-framework --marketplace innogrators/AI-Engineering-Framework` (Claude Code 2.1.275+; on older versions add the marketplace first — see the repo README).
+
 ## Skills (invoke as `/name`, or let Claude use the quality ones automatically)
 - Lifecycle (explicit): `write-spec`, `design-architecture`, `implement-feature`, `qa-review`, `deployment-prep`, `orchestrated-review`.
-- Quality (auto): `review-change`, `unit-testing`, `secure-coding`. (`review-change` is named to avoid colliding with Claude Code's built-in `/code-review`.)
+- Quality (auto): `review-change`, `unit-testing`, `secure-coding`. (`review-change` is named to avoid colliding with Claude Code's built-in `/code-review`.) `secure-coding` and `unit-testing` additionally auto-activate via `paths:` when you touch matching files (auth/session/upload/mail/secret paths; test files and directories).
 
 ## Agents (shipped by this plugin, own context, read-only)
-`security-reviewer`, `qa-tester`, `skeptical-edge-case-reviewer`. (More in `ai-eng-reviewers-extended`.) Models are pinned (`model: sonnet`) deliberately to bound multi-agent cost — no agent inherits the session model (see "Model tiers & cost" in the repo README); revisit the pins as models evolve.
+`security-reviewer`, `qa-tester`, `skeptical-edge-case-reviewer`. (More in `ai-eng-reviewers-extended`.) Models and effort are pinned (`model: sonnet`, `effort: high`) deliberately to bound multi-agent cost — no agent inherits the session model or effort (see "Model tiers & cost" in the repo README); revisit the pins as models evolve.
+
+## Evals
+`evals/` holds a `claude plugin eval` suite (gate behavior, skill triggering, no over-triggering). Run `claude plugin eval plugins/ai-eng-framework --ablation none` from the repo root; every run costs real model calls. See `evals/README.md`.
 
 ## Resources (copy into your project)
 - `templates/CLAUDE.base.md` -> your project root as `CLAUDE.md` (fill the project sections incl. domain invariants).
