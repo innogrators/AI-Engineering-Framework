@@ -7,7 +7,7 @@ description: Use whenever the user asks you to review, check, or look over code 
 Review a change against the project `CLAUDE.md` (domain invariants, standards) and its spec. Output language: **English**.
 
 **Procedure:**
-1. Run the project's configured checks first (typecheck, lint, tests + coverage, dependency audit). A red gate is a Blocker.
+1. If you are reviewing a branch/PR/diff in a repository with configured checks, run them first (typecheck, lint, tests + coverage, dependency audit); a red gate is a Blocker. For a snippet pasted into the chat, skip this step and say the gates were not run.
 2. Review the diff against the checklist.
 3. Report findings with severity and a concrete fix.
 
@@ -22,6 +22,7 @@ Review a change against the project `CLAUDE.md` (domain invariants, standards) a
 - **Tests:** new/changed logic tested incl. negative cases; coverage thresholds met (-> `unit-testing`).
 - **Readability:** clear names, small functions, no dead/commented-out code, no unjustified `any`.
 - **Language:** comments/identifiers in English.
+- **Docs = Done:** affected docs (README, env example, API docs, changelog/ADR) updated in the same change.
 
 **Output:**
 ```

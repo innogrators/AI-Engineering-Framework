@@ -6,4 +6,4 @@
 - **Error handling:** clear status codes; no swallowed errors; background jobs have an error path and retry.
 - **Domain invariants:** follow the invariants documented in the project `CLAUDE.md` exactly; they are hard constraints.
 - **Simplicity:** smallest viable change; no new dependency without justification; no speculative generalization.
-- Enforced by: `review-change` skill + `maintainability-reviewer` agent (extended plugin).
+- Checked by: `review-change` skill (+ `maintainability-reviewer` agent if the extended plugin is installed); copy the rules you want always-on into the project `CLAUDE.md` — this file is reference material and is not loaded automatically.

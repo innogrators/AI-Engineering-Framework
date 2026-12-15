@@ -6,7 +6,7 @@ allowed-tools: Read, Grep, Glob
 ---
 # design-architecture
 
-**Goal:** derive an implementable design from `specs/<feature>.md`. **Precondition:** the spec contains `Status: APPROVED` (check the line). **Do not implement.** Output language: **English**, written to `specs/<feature>.design.md` (template: `templates/design.template.md`; starts as `Status: DRAFT`).
+**Goal:** derive an implementable design from `specs/<feature>.md`. **Precondition:** the spec contains `Status: APPROVED` (check the line). **Do not implement.** Output language: **English**, written to `specs/<feature>.design.md` (template: `${CLAUDE_PLUGIN_ROOT}/templates/design.template.md`, or the project's own copy; starts as `Status: DRAFT`).
 
 **Assumption check:** verify the spec against the project's architecture docs and existing code; flag conflicts with documented domain invariants immediately.
 

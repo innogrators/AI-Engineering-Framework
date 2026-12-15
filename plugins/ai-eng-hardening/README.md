@@ -1,6 +1,6 @@
 # ai-eng-hardening
 
-Brownfield entry path into the `ai-eng-framework` quality model: retroactively harden existing, untested, AI-generated ("vibe-coded") or legacy codebases. Requires the core plugin (reviewer agents, severity scale, `/implement-feature`, `/write-spec`). **All generated artifacts are in English.**
+Brownfield entry path into the `ai-eng-framework` quality model: retroactively harden existing, untested, AI-generated ("vibe-coded") or legacy codebases. Requires the core plugin (reviewer agents, severity scale, `/implement-feature`, `/write-spec`); declared as a plugin dependency, so installing this plugin pulls in the core. **All generated artifacts are in English.**
 
 ## Install
 `/plugin install ai-eng-hardening --marketplace innogrators/AI-Engineering-Framework` (Claude Code 2.1.275+; install `ai-eng-framework` first).
@@ -15,9 +15,9 @@ Brownfield entry path into the `ai-eng-framework` quality model: retroactively h
 - `templates/ci/quality-gates-ratchet.yml` -> `.github/workflows/`. Typecheck/lint/audit hard from day one; coverage as a ratchet against `.coverage-baseline` — it only forbids getting worse; raising the baseline is a deliberate commit.
 
 ## Workflow
-`/harden-audit` -> `/characterization-tests` (critical paths) -> ratchet CI + branch protection -> fix backlog items smallest-first via the core `/implement-feature` -> all NEW features go spec-first through the core plugin from day one.
+`/harden-audit` -> `/characterization-tests` (critical paths) -> ratchet CI + branch protection -> fix backlog items smallest-first via the core `/implement-feature` in fix mode (`/implement-feature backlog #N` — a backlog item is a valid entry condition; no approved spec needed for restoring secure/correct behavior) -> all NEW features go spec-first through the core plugin from day one.
 
-**Do NOT install the core spec-gate hook during hardening** — no approved specs exist yet; it would block every edit. Install it (and switch to the core `quality-gates.yml`) once the backlog is worked off and spec-first applies.
+**Do NOT install the core spec-gate hook during hardening** — no approved specs exist yet; it would block every edit, including backlog fixes. Install it (and switch to the core `quality-gates.yml`) once the backlog is worked off and spec-first applies.
 
 ## Right-sizing
 Opportunistic hardening beats big-bang: audit area by area, freeze and fix what you touch, ratchet coverage as you go. A full-codebase rewrite pass is neither required nor recommended.

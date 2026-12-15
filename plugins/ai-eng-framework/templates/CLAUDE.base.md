@@ -21,9 +21,9 @@ List the rules that must never be violated. The skills (implement-feature, revie
 - <e.g. validate all input at the boundary>
 
 ## Working principles
-- **Spec-first:** non-trivial features need a `specs/<feature>.md` with `Status: APPROVED` before implementation. No approved spec -> run `/write-spec`, do not build on guesswork. Approval is set by a human, never by Claude.
+- **Spec-first:** non-trivial features need `specs/<feature>.md` and `specs/<feature>.design.md`, both with `Status: APPROVED`, before implementation. No approved spec -> run `/write-spec`, do not build on guesswork. Approval is set by a human, never by Claude. Bugfixes against an approved spec or a tracked finding go through `/implement-feature` fix mode.
 - **Plan-before-code:** show the concrete file-change plan before editing; implement only after approval.
-- **Assumptions:** never fill gaps silently — make a justified default assumption AND mark it as such.
+- **Assumptions:** never fill gaps silently — make a justified default assumption AND mark it as such (in the spec's "Open assumptions", or in `docs/assumptions.md` outside a spec).
 - **Smallest viable diff:** touch only relevant files; change public signatures/tests only if the spec requires it; never turn green tests red.
 - **Docs = Done:** update affected docs (README, env example, API docs, changelog/ADR) in the same change.
 

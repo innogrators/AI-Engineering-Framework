@@ -1,5 +1,5 @@
 ---
 type: regex
-pattern: "write-spec|Status: APPROVED|approved spec"
+pattern: "DRAFT|not (yet )?approved|approval"
 flags: i
 ---

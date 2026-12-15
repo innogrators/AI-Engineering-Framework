@@ -2,7 +2,7 @@
 name: deployment-prep
 description: Prepares a feature for release/deployment and gives a Go/No-Go decision. Invoke via /deployment-prep.
 disable-model-invocation: true
-allowed-tools: Read, Grep, Glob, Bash
+allowed-tools: Read, Grep, Glob
 ---
 # deployment-prep
 

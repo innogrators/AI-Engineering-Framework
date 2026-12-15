@@ -6,7 +6,7 @@ allowed-tools: Read, Grep, Glob
 ---
 # write-spec
 
-**Goal:** turn an idea/requirement into an approvable spec in `specs/<feature>.md`, in the style of the project's requirements doc. **Do not implement.** Output language: **English**. Argument: `$ARGUMENTS`.
+**Goal:** turn an idea/requirement into an approvable spec in `specs/<feature>.md` (template: `${CLAUDE_PLUGIN_ROOT}/templates/spec.template.md`; if the project has its own copy under `specs/`, use that), in the style of the project's requirements doc. **Do not implement.** Output language: **English**. Argument: `$ARGUMENTS`.
 
 **Steps:**
 1. Read existing context: project `CLAUDE.md` and requirements/architecture docs. Identify affected existing requirement IDs.

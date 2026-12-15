@@ -2,7 +2,6 @@
 name: characterization-tests
 description: Freezes the CURRENT behavior of existing code in tests before any refactoring — including odd behavior. Invoke via /characterization-tests.
 disable-model-invocation: true
-allowed-tools: Read, Grep, Glob, Edit, Write, Bash
 ---
 # characterization-tests
 
@@ -19,4 +18,4 @@ allowed-tools: Read, Grep, Glob, Edit, Write, Bash
 
 **Hard rule:** a characterization test that fails after a refactor is a **STOP signal** — behavior changed. Analyze whether the change is intended (then update test + document, ideally via a target spec) or a regression (then fix the code). Never adjust the test silently to make it pass.
 
-**Next step:** with critical paths frozen, backlog fixes run via the core `/implement-feature`.
+**Next step:** with critical paths frozen, backlog fixes run via the core `/implement-feature` in fix mode (name the backlog item number).
