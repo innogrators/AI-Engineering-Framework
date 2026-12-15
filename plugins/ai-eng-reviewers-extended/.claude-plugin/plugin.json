@@ -1,6 +1,6 @@
 {
   "name": "ai-eng-reviewers-extended",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Additional specialized reviewer/advisor subagents for orchestrated reviews. Companion to ai-eng-framework.",
   "author": {
     "name": "Innogrators",

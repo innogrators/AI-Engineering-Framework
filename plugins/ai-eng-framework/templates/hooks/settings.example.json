@@ -1,13 +1,13 @@
 {
-  "$comment": "Opt-in hook examples. Merge what you need into <project>/.claude/settings.json. spec-gate.sh enforces strict spec-first mode (see its header for install + escape hatch). The PostToolUse example runs your linter after every edit — replace the command with your project's.",
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Edit|Write",
+        "matcher": "Edit|Write|NotebookEdit",
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/spec-gate.sh"
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/spec-gate.sh",
+            "onFailure": "block"
           }
         ]
       }
@@ -18,7 +18,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo 'REPLACE ME, e.g.: npm run lint --silent || exit 2'"
+            "command": ": REPLACE ME with your linter, e.g. npm run lint --silent || exit 2"
           }
         ]
       }

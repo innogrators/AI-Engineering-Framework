@@ -21,6 +21,10 @@ on:
   push:
     branches: [main]
 
+# Least privilege for GITHUB_TOKEN. Hardened option: pin actions to commit SHAs.
+permissions:
+  contents: read
+
 jobs:
   gates:
     runs-on: ubuntu-latest
@@ -47,9 +51,18 @@ jobs:
           # Print the current overall coverage percentage as a bare number,
           # e.g. extract it from your runner's summary file.
           ACTUAL=$(echo "REPLACE ME, e.g. jq .total.lines.pct coverage/coverage-summary.json" && exit 1)
-          BASELINE=$(cat .coverage-baseline)
+          if [ ! -f .coverage-baseline ]; then
+            echo "::error::.coverage-baseline missing. Commit it with the current overall coverage (e.g. 42.5) to start the ratchet."
+            exit 1
+          fi
+          BASELINE=$(tr -d '[:space:]%' < .coverage-baseline)
           echo "coverage: actual ${ACTUAL}% / baseline ${BASELINE}%"
-          if [ "$(printf '%s\n' "$BASELINE" "$ACTUAL" | sort -g | head -1)" != "$BASELINE" ]; then
-            echo "::error::Coverage ${ACTUAL}% dropped below baseline ${BASELINE}%. Add tests or revert; never lower .coverage-baseline to pass."
+          # Numeric comparison (80 == 80.0); fails on a non-numeric value too.
+          if ! awk -v a="$ACTUAL" -v b="$BASELINE" 'BEGIN {
+                 num = "^[0-9]+([.][0-9]+)?$"
+                 if (a !~ num || b !~ num) exit 2
+                 exit !(a + 0 >= b + 0)
+               }'; then
+            echo "::error::Coverage ${ACTUAL}% is below baseline ${BASELINE}% (or a value is not a plain number). Add tests or revert; never lower .coverage-baseline to pass."
             exit 1
           fi

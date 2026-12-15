@@ -17,8 +17,17 @@ name: quality-gates
 
 on:
   pull_request:
+    # "edited" re-runs requirement-traceability when the PR title/body is fixed.
+    # It re-runs the gates job too. If that is too costly, move
+    # requirement-traceability into its own workflow — do not skip gates with
+    # an `if:` on "edited": a skipped required check counts as passing.
+    types: [opened, edited, synchronize, reopened]
   push:
     branches: [main]
+
+# Least privilege for GITHUB_TOKEN. Hardened option: pin actions to commit SHAs.
+permissions:
+  contents: read
 
 jobs:
   gates:
@@ -61,13 +70,19 @@ jobs:
         with:
           fetch-depth: 0
       - name: Approval flips must be standalone spec PRs
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
-          git fetch origin "${{ github.base_ref }}"
-          BASE="origin/${{ github.base_ref }}"
-          if ! git diff "$BASE"...HEAD -- specs/ | grep -q '^+.*Status: APPROVED'; then
+          git fetch origin "$BASE_REF"
+          BASE="origin/$BASE_REF"
+          # Capture output first: with pipefail, `cmd | grep -q` can fail on
+          # SIGPIPE and silently invert the check.
+          SPEC_DIFF=$(git diff "$BASE"...HEAD -- specs/)
+          if ! grep -Eq '^\+[[:space:]]*(>[[:space:]]*)?Status:[[:space:]]*APPROVED' <<< "$SPEC_DIFF"; then
             exit 0  # no approval flip in this PR
           fi
-          if git diff --name-only "$BASE"...HEAD | grep -vq '^specs/'; then
+          CHANGED=$(git diff --name-only "$BASE"...HEAD)
+          if grep -vq '^specs/' <<< "$CHANGED"; then
             echo "::error::This PR flips a spec to APPROVED and also changes files outside specs/. Approve the spec in a separate PR reviewed by the specs/ code owners."
             exit 1
           fi
@@ -83,9 +98,9 @@ jobs:
           TITLE: ${{ github.event.pull_request.title }}
           BODY: ${{ github.event.pull_request.body }}
         run: |
-          printf '%s' "$TITLE" | grep -Eq '^(chore|docs)[(:]' && exit 0
-          printf '%s\n%s' "$TITLE" "$BODY" | grep -Eq '(FR|NFR)-[A-Z]+-[0-9]+' && exit 0
-          printf '%s' "$BODY" | grep -q 'No-Req: trivial' && exit 0
+          grep -Eq '^(chore|docs)[(:]' <<< "$TITLE" && exit 0
+          grep -Eq '(FR|NFR)-[A-Z]+-[0-9]+' <<< "$TITLE"$'\n'"$BODY" && exit 0
+          grep -q 'No-Req: trivial' <<< "$BODY" && exit 0
           echo "::error::PR must reference a requirement ID (FR-AREA-NNN / NFR-CATEGORY-NNN) or state 'No-Req: trivial' in the body."
           exit 1
 

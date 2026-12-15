@@ -3,6 +3,38 @@
 All notable changes to the plugins in this marketplace. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com); versions are the marketplace's.
 
+## [1.5.0] - 2026-12-10
+Versions: core 1.5.0, extended 1.5.0, hardening 1.2.0. Driven by a critical review of 1.4.0.
+
+### Upgrade notes (action required)
+- **Re-copy your templates.** Copied files do not update with the plugin. Projects that copied `templates/ci/quality-gates.yml` must take the new version: the old `spec-approval-guard` could pass silently (SIGPIPE under `pipefail`). Projects using the spec-gate hook must replace `.claude/hooks/spec-gate.sh` and the hook entry in `.claude/settings.json` (the old setup failed open). Brownfield projects using `quality-gates-ratchet.yml` should re-copy it too. `/setup-project` shows a diff for every existing file.
+- **More permission prompts.** `/implement-feature`, `/qa-review`, `/deployment-prep` and `/characterization-tests` no longer pre-approve `Bash`/`Edit`/`Write`. Allow the commands your project needs in its own `.claude/settings.json`.
+- **Hook needs Claude Code 2.1.295+** for `onFailure: block`.
+
+### Added
+- `implement-feature` **fix mode**: a numbered `docs/hardening-backlog.md` item, or a finding against an already approved spec, is a valid entry condition for a bounded fix that restores intended behavior. Before, the hardening workflow and phase 10 ("fix findings") sent work through a hard stop that required an approved spec and design, so they could not proceed as documented.
+- `/setup-project` skill: copies the project templates from the installed plugin (`${CLAUDE_PLUGIN_ROOT}/templates/`) into the project, never overwrites, and lists the placeholders left to fill. The README pointed at `plugins/ai-eng-framework/templates/`, which exists only in a clone of this repo.
+- `ai-eng-hardening` declares `ai-eng-framework` as a plugin dependency.
+- Phase 10a `/qa-review` in the feature workflow; phase 12 now requires its GO.
+- Eval cases: the spec gate now runs against a scaffolded repo with DRAFT spec/design and source, with Edit/Write granted (before, the "edits nothing" graders could not fail); new cases for fix mode from a backlog item and for `write-spec` never setting APPROVED.
+- Assumptions log defined (`docs/assumptions.md`); `review-change` checks Docs = Done.
+
+### Changed
+- Skills no longer pre-approve `Bash`, `Edit` or `Write` through `allowed-tools` (the field pre-approves, it does not restrict). Edits and commands go through the user's permission settings.
+- Template references in skills use `${CLAUDE_PLUGIN_ROOT}/templates/...`; `write-spec` now uses `spec.template.md`.
+- Reviewer and orchestrator texts state accurately which agents have Bash (`qa-tester`, `deployment-reviewer`) and that `documentation-writer` writes; agents are spawned by plugin-qualified name.
+- `maintainability-reviewer` moved from `haiku`/`low` to `sonnet`/`medium`; `deployment-reviewer` gives a Go/No-Go recommendation, the decision stays in `/deployment-prep`; `security-reviewer` no longer claims to run a dependency audit it has no tool for.
+- `secure-coding` `paths`: directory patterns (`**/auth/**` etc.) added; basename patterns tightened so `author.ts` or `tokenizer.py` no longer trigger it.
+- `review-change` runs the project gates only when reviewing a repository change, not for a snippet pasted into the chat.
+- `rules/*.md` say that they are reference material and are not loaded automatically.
+
+### Fixed
+- `spec-gate.sh` failed open: it resolved paths against the hook's cwd (an absolute path after a `cd`, or a symlinked project path, was allowed), the example config used a relative script path (exit 127 = non-blocking error), any prose mention of "Status: APPROVED" opened the gate, and `NotebookEdit` was not covered. It now resolves against `$CLAUDE_PROJECT_DIR`, anchors the status line, covers `NotebookEdit`, prefers `jq`, and the example config sets `onFailure: block` (Claude Code 2.1.295+). The header documents that Bash writes bypass it.
+- Coverage ratchet compared strings (`80` vs `80.0` failed); it now compares numerically and reports a missing `.coverage-baseline`.
+- CI templates: `cmd | grep -q` under the runner's `pipefail` could fail on SIGPIPE and silently skip the spec-approval guard; output is now captured first. `spec-approval-guard` matches an anchored status line. `github.base_ref` goes through `env:`. `permissions: contents: read`. `requirement-traceability` re-runs when the PR body is edited.
+- Repo CI: marketplace validated with `--strict`; Claude Code CLI version pinned; the hook template is shellchecked; the version guard requires an *increased* version plus a CHANGELOG entry and ignores README/evals-only changes; unused `--judge-model` removed.
+- README: outdated marketplace docs link, duplicate Subagents link.
+
 ## [1.4.0] - 2026-10-08
 ### Added
 - Repository CI (`.github/workflows/validate.yml`): `claude plugin validate --strict` for the marketplace and every plugin, shell/YAML/JSON syntax checks for the templates and manifests, and a guard that fails a PR which changes a plugin without bumping its `plugin.json` version (and the marketplace version). The framework now runs its own enforcement layer.

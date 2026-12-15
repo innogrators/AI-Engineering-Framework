@@ -12,15 +12,15 @@ allowed-tools: Read, Grep, Glob, Agent
 
 **Steps:**
 1. **Map areas:** identify the codebase's areas (e.g. auth, API, jobs, persistence, UI) and their entry points; note which have tests.
-2. **Reviewer passes per area:** spawn `security-reviewer` and `skeptical-edge-case-reviewer` (core plugin) via the Agent tool. Subagent context starts empty — pass the area's file paths and the project `CLAUDE.md` domain invariants in the prompt.
+2. **Reviewer passes per area:** spawn `ai-eng-framework:security-reviewer` and `ai-eng-framework:skeptical-edge-case-reviewer` (core plugin) via the Agent tool. Subagent context starts empty — pass the area's file paths and the project `CLAUDE.md` domain invariants in the prompt.
 3. **Structural pass (main agent):** layering (logic in services?), validation at boundaries, error handling (swallowed errors?), current test coverage status.
 4. **Merge:** consolidate findings on the core severity scale (Blocker/Major/Minor/Nit); deduplicate; tag each with risk x effort.
 
 **Output (`docs/hardening-backlog.md`):**
 ```
 # Hardening backlog (audited <date>, areas: ...)
-| # | Finding | Severity | Risk | Effort | Files | Requirement ID (if any) |
+| # | Finding | Severity | Risk | Effort | Files | Requirement ID (if any) | Status (open/done) |
 Suggested order: Blockers first, then high-risk/low-effort; note quick wins.
 ```
 
-**Next steps:** `/characterization-tests` for the critical paths before touching anything; fix items smallest-first via the core `/implement-feature`; re-run `/harden-audit` on an area after major changes.
+**Next steps:** `/characterization-tests` for the critical paths before touching anything; fix items smallest-first via the core `/implement-feature` in **fix mode** (name the backlog item number, e.g. `/implement-feature backlog #3`); re-run `/harden-audit` on an area after major changes.

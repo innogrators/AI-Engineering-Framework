@@ -2,7 +2,7 @@
 name: qa-review
 description: Verifies an implemented feature against its spec and acceptance criteria. Composes review-change, unit-testing, and secure-coding (no duplication). Invoke via /qa-review.
 disable-model-invocation: true
-allowed-tools: Read, Grep, Glob, Bash
+allowed-tools: Read, Grep, Glob
 ---
 # qa-review
 

@@ -9,4 +9,4 @@
 
 **Branch names:** `type/short-kebab-summary` (e.g. `feat/auth-rbac`).
 
-Enforced by: `implement-feature` skill and the `documentation-writer` agent.
+Applied by: `implement-feature` skill (and the `documentation-writer` agent if installed). The language rule is already in `templates/CLAUDE.base.md`; this file is reference material, not loaded automatically.

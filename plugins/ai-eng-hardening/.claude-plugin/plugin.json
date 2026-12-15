@@ -1,6 +1,6 @@
 {
   "name": "ai-eng-hardening",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Brownfield entry path: retroactively harden existing, untested, or AI-generated codebases — full-codebase audit, as-is specs, characterization tests, coverage ratchet. Companion to ai-eng-framework.",
   "author": {
     "name": "Innogrators",
@@ -13,6 +13,9 @@
     "legacy",
     "characterization-tests",
     "hardening"
+  ],
+  "dependencies": [
+    "ai-eng-framework"
   ],
   "license": "MIT",
   "homepage": "https://github.com/innogrators/AI-Engineering-Framework"
